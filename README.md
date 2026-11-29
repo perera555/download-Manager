@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ⬇ Download Manager 3D
 
-## Getting Started
+A free, installable (PWA) video downloader with a 3D glass UI, built with Next.js 16.
 
-First, run the development server:
+- **1000+ sites:** YouTube, Facebook, Instagram Reels, TikTok, X/Twitter, Vimeo, Reddit, Dailymotion, Twitch, SoundCloud and more (powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp))
+- **Choose the quality before every download:** Original (untouched source), 8K, 4K, 2K, 1080p, 720p, and so on, or MP3 / original audio
+- **YouTube-style player:** paste a link (📋 Paste button) and watch it before downloading
+- **Live progress:** percentage ring, elapsed time, ETA, speed, and downloaded/total size
+- **Transcripts:** timestamped, searchable, and you can tap a line to jump to that point in the video. Export as TXT, SRT or PDF, with a built-in PDF viewer (Sinhala and Tamil are supported)
+- **📚 Saved videos:** every download is saved to the library (PostgreSQL), with search, play, save-to-device and re-download
+- **🔐 Admin panel:** at `/admin`, with a PIN pad that connects automatically. Shows live stats, the activity log, all saved videos, a yt-dlp updater and cancel controls
+- **Install anywhere:** Windows, macOS, Linux, Android and iPhone. On Android you can share a link from any app into Download Manager 3D
+
+## Quick start (your PC: full 4K/8K engine)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install          # also downloads the yt-dlp binary into ./bin
+cp .env.example .env.local   # then set ADMIN_PIN (and DATABASE_URL if you have Postgres)
+npm run engine       # builds and starts on http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run engine` turns on "Use my browser login" and keeps a copy of every download in
+`~/Downloads/Download Manager 3D`. For development, use `npm run dev`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_PIN` | 4–8 digit PIN for `/admin`. The admin panel is disabled when this is not set |
+| `ADMIN_SECRET` | Random string used to sign admin sessions |
+| `DATABASE_URL` | PostgreSQL connection string (Neon, Supabase, Vercel Postgres, local). The table is created automatically. When unset, a JSON file is used instead |
+| `ALLOW_BROWSER_COOKIES` | `1` lets the engine use your browser's login for videos your account can view (local only) |
+| `SAVE_DIR` | Folder where finished downloads are also kept |
 
-## Learn More
+## Deploying to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Import this GitHub repo in Vercel.
+2. Add `ADMIN_PIN`, `ADMIN_SECRET` and `DATABASE_URL` under Settings → Environment Variables.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+On Vercel the UI, video info, transcripts and short downloads work. Serverless functions have time limits, and YouTube often blocks datacenter IPs, so for large 4K/8K files run `npm run engine` on your PC. Then, in the installed app, open ⚙ Settings → Download engine and enter `http://localhost:3000`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Responsible use
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Download only content you own or have permission to save, and respect each platform's terms. DRM-protected streams are not supported.

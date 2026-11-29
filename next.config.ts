@@ -1,12 +1,15 @@
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["ffmpeg-static", "pg"],
+  outputFileTracingIncludes: {
+    "/api/**": ["./node_modules/ffmpeg-static/ffmpeg*", "./bin/**"],
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -15,6 +18,28 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Lets the installed app (e.g. on Vercel) talk to a download engine on another origin.
+  async headers() {
+    return [
+      {
+        source: "/api/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: process.env.ENGINE_ALLOW_ORIGIN ?? "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET,POST,DELETE,OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type" },
+          { key: "Access-Control-Allow-Private-Network", value: "true" },
+        ],
+      },
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
+
