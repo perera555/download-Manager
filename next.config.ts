@@ -26,7 +26,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Access-Control-Allow-Origin", value: process.env.ENGINE_ALLOW_ORIGIN ?? "*" },
           { key: "Access-Control-Allow-Methods", value: "GET,POST,DELETE,OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type, Range" },
+          { key: "Access-Control-Expose-Headers", value: "Content-Length, Content-Disposition, Content-Range" },
           { key: "Access-Control-Allow-Private-Network", value: "true" },
         ],
       },

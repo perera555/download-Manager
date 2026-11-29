@@ -3,11 +3,16 @@
 import { useEffect, useState } from "react";
 import type { JobState } from "@/lib/types";
 import { fmtBytes, fmtDuration } from "@/lib/client";
+import type { SaveMeta } from "@/lib/offline";
+import { KeepOfflineButton } from "./KeepOfflineButton";
 
 export interface UiJob extends JobState {
   title: string;
   quality: string;
   thumbnail?: string;
+  sourceUrl?: string;
+  platform?: string;
+  duration?: number;
   separate?: boolean;
   finishedAt?: number;
 }
@@ -41,7 +46,17 @@ function Ring({ pct }: { pct: number }) {
   );
 }
 
-export function DownloadCard({ job, onSave, onCancel }: { job: UiJob; onSave: () => void; onCancel: () => void }) {
+export function DownloadCard({
+  job,
+  onSave,
+  onCancel,
+  offline,
+}: {
+  job: UiJob;
+  onSave: () => void;
+  onCancel: () => void;
+  offline?: { fileUrl: string; meta: SaveMeta };
+}) {
   const active = job.status === "queued" || job.status === "downloading" || job.status === "processing";
   const [now, setNow] = useState(() => Date.now());
 
@@ -99,9 +114,12 @@ export function DownloadCard({ job, onSave, onCancel }: { job: UiJob; onSave: ()
         )}
       </div>
       {job.status === "done" ? (
-        <button className="btn-ghost px-3 py-2 text-sm" onClick={onSave}>
-          ⬇ Save
-        </button>
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          {offline && <KeepOfflineButton fileUrl={offline.fileUrl} meta={offline.meta} />}
+          <button className="btn-ghost px-3 py-1.5 text-xs" onClick={onSave}>
+            ⬇ Save
+          </button>
+        </div>
       ) : (
         <button className="btn-ghost h-9 w-9 text-sm" onClick={onCancel} aria-label="Cancel">
           ✕

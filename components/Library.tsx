@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Cube, Tilt, World } from "./Tilt";
+import { KeepOfflineButton } from "./KeepOfflineButton";
 import { apiUrl, defaultSettings, fmtBytes, fmtDuration, getClientId, loadSettings, type Settings } from "@/lib/client";
 
 interface Item {
@@ -148,9 +149,20 @@ export function Library({ adminView = false }: { adminView?: boolean }) {
                     <button className="btn3d px-3 py-1.5 text-xs" onClick={() => setPlaying(it)}>
                       ▶ Play
                     </button>
-                    <a className="btn3d cyan px-3 py-1.5 text-xs" href={fileUrl(it, true)}>
+                    <a className="btn-ghost px-3 py-1.5 text-xs" href={fileUrl(it, true)}>
                       ⬇ Save to device
                     </a>
+                    <KeepOfflineButton
+                      fileUrl={fileUrl(it, true)}
+                      meta={{
+                        title: it.title,
+                        quality: it.quality,
+                        platform: it.platform ?? undefined,
+                        duration: it.duration ?? undefined,
+                        sourceUrl: it.url,
+                        thumbnail: it.thumbnail ?? undefined,
+                      }}
+                    />
                   </>
                 ) : (
                   <a className="btn3d pink px-3 py-1.5 text-xs" href={`/?url=${encodeURIComponent(it.url)}`}>

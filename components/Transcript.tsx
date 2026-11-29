@@ -5,6 +5,7 @@ import type { TranscriptLine, VideoInfo } from "@/lib/types";
 import { api, safeName, saveBlob, type Settings } from "@/lib/client";
 import { fmtTime, toSrt, toTxt } from "@/lib/vtt";
 import { buildTranscriptPdf } from "@/lib/pdf";
+import { saveTranscriptOffline } from "@/lib/offline";
 
 export function Transcript({
   info,
@@ -24,6 +25,7 @@ export function Transcript({
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [savedOffline, setSavedOffline] = useState(false);
 
   const filtered = useMemo(
     () => (lines && q ? lines.filter((l) => l.text.toLowerCase().includes(q.toLowerCase())) : lines),
@@ -126,6 +128,15 @@ export function Transcript({
             </button>
             <button className="btn-ghost px-3 py-2 text-sm" onClick={() => navigator.clipboard.writeText(toTxt(lines, false))}>
               Copy
+            </button>
+            <button
+              className="btn-ghost px-3 py-2 text-sm"
+              onClick={() => {
+                saveTranscriptOffline({ title: info.title, url: info.url, lang, uploader: info.uploader, lines });
+                setSavedOffline(true);
+              }}
+            >
+              {savedOffline ? "✔ Offline" : "📥 Save offline"}
             </button>
             <button className="btn3d pink px-3 py-2 text-sm" onClick={viewPdf} disabled={pdfBusy}>
               👁 View PDF

@@ -54,6 +54,19 @@ export function App() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [tab, setTab] = useState<"details" | "transcript">("details");
   const player = useRef<PlayerHandle>(null);
+  const [online, setOnline] = useState(true);
+
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
 
   useEffect(() => {
     const s = loadSettings();
@@ -120,7 +133,16 @@ export function App() {
         browser: settings.browser || undefined,
       });
       const separate = info.qualities.find((q) => q.id === quality)?.separate;
-      const ui: UiJob = { ...job, title: info.title, quality: label, thumbnail: info.thumbnail, separate };
+      const ui: UiJob = {
+        ...job,
+        title: info.title,
+        quality: label,
+        thumbnail: info.thumbnail,
+        separate,
+        sourceUrl: info.url,
+        platform: info.platform,
+        duration: info.duration,
+      };
       setJobs((j) => [ui, ...j]);
       track(job.id);
     } catch (e) {
@@ -177,6 +199,9 @@ export function App() {
             </div>
             <div className="text-[11px] text-white/50">Any video · Original 4K/8K · Transcripts</div>
           </div>
+          <a href="/offline" className="btn-ghost px-3 py-2 text-sm" title="Offline vault">
+            📥 <span className="hidden md:inline">Offline</span>
+          </a>
           <a href="/library" className="btn-ghost px-3 py-2 text-sm" title="Saved videos">
             📚 <span className="hidden sm:inline">Saved videos</span>
           </a>
@@ -190,6 +215,14 @@ export function App() {
         </div>
       </header>
 
+      {!online && (
+        <div className="sticky top-[65px] z-30 bg-amber-500/90 px-4 py-2 text-center text-sm font-semibold text-black">
+          You&apos;re offline — new downloads need internet.{" "}
+          <a href="/offline" className="underline">
+            Open your 📥 offline videos & transcripts
+          </a>
+        </div>
+      )}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20">
         {/* Hero */}
         <section className="pt-10 text-center sm:pt-16">
@@ -324,7 +357,23 @@ export function App() {
             <h3 className="mb-3 text-lg font-bold">Downloads</h3>
             <div className="space-y-3">
               {jobs.map((j) => (
-                <DownloadCard key={j.id} job={j} onSave={() => saveFile(j.id)} onCancel={() => cancel(j.id)} />
+                <DownloadCard
+                  key={j.id}
+                  job={j}
+                  onSave={() => saveFile(j.id)}
+                  onCancel={() => cancel(j.id)}
+                  offline={{
+                    fileUrl: apiUrl(settings, `/api/jobs/${j.id}/file`),
+                    meta: {
+                      title: j.title,
+                      quality: j.quality,
+                      platform: j.platform,
+                      duration: j.duration,
+                      sourceUrl: j.sourceUrl ?? "",
+                      thumbnail: j.thumbnail,
+                    },
+                  }}
+                />
               ))}
             </div>
           </section>
